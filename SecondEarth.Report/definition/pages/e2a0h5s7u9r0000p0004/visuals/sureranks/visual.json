@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "sureranks",
   "position": {
     "x": 900,
@@ -11,6 +11,136 @@
   },
   "visual": {
     "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "PlanetName"
+                }
+              },
+              "queryRef": "FactPlanet.PlanetName",
+              "nativeQueryRef": "PlanetName",
+              "displayName": "Planet"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Published Rank"
+                }
+              },
+              "queryRef": "FactPlanet.Published Rank",
+              "nativeQueryRef": "Published Rank",
+              "displayName": "Published"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Candidate Rank"
+                }
+              },
+              "queryRef": "FactPlanet.Candidate Rank",
+              "nativeQueryRef": "Candidate Rank",
+              "displayName": "At slider"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Rank Moved"
+                }
+              },
+              "queryRef": "FactPlanet.Rank Moved",
+              "nativeQueryRef": "Rank Moved",
+              "displayName": "Moved"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Rank On Supplied Score"
+                }
+              },
+              "queryRef": "FactPlanet.Rank On Supplied Score",
+              "nativeQueryRef": "Rank On Supplied Score",
+              "displayName": "Supplied score"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Evidence-First Rank"
+                }
+              },
+              "queryRef": "FactPlanet.Evidence-First Rank",
+              "nativeQueryRef": "Evidence-First Rank",
+              "displayName": "Evidence first"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Best-Case Rank"
+                }
+              },
+              "queryRef": "FactPlanet.Best-Case Rank",
+              "nativeQueryRef": "Best-Case Rank",
+              "displayName": "Best case"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactPlanet"
+                  }
+                },
+                "Property": "Published Rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
     "objects": {
       "grid": [
         {
@@ -550,138 +680,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "PlanetName"
-                }
-              },
-              "queryRef": "FactPlanet.PlanetName",
-              "nativeQueryRef": "PlanetName",
-              "displayName": "Planet"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Published Rank"
-                }
-              },
-              "queryRef": "FactPlanet.Published Rank",
-              "nativeQueryRef": "Published Rank",
-              "displayName": "Published"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Candidate Rank"
-                }
-              },
-              "queryRef": "FactPlanet.Candidate Rank",
-              "nativeQueryRef": "Candidate Rank",
-              "displayName": "At slider"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Rank Moved"
-                }
-              },
-              "queryRef": "FactPlanet.Rank Moved",
-              "nativeQueryRef": "Rank Moved",
-              "displayName": "Moved"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Rank On Supplied Score"
-                }
-              },
-              "queryRef": "FactPlanet.Rank On Supplied Score",
-              "nativeQueryRef": "Rank On Supplied Score",
-              "displayName": "Supplied score"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Evidence-First Rank"
-                }
-              },
-              "queryRef": "FactPlanet.Evidence-First Rank",
-              "nativeQueryRef": "Evidence-First Rank",
-              "displayName": "Evidence first"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Best-Case Rank"
-                }
-              },
-              "queryRef": "FactPlanet.Best-Case Rank",
-              "nativeQueryRef": "Best-Case Rank",
-              "displayName": "Best case"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "FactPlanet"
-                  }
-                },
-                "Property": "Published Rank"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": false
-      }
-    }
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

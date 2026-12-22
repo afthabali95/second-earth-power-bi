@@ -679,6 +679,226 @@ table FactPlanet
 		displayFolder: 5 Headlines
 		lineageTag: 0f26a6f6-7f33-4e8c-b0de-c9caee74dd95
 
+	/// What the fact table shows for the selected planet. A missing value says so
+	measure 'Dossier Value' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				IF(
+					HASONEVALUE(FactPlanet[PlanetKey]),
+					SWITCH(
+						R,
+						1, IF(ISBLANK(SELECTEDVALUE(FactPlanet[RadiusEarth])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[RadiusEarth]), "0.00")),
+						2, IF(SELECTEDVALUE(FactPlanet[MassSource]) = "Upper limit", "Under ") & IF(ISBLANK(SELECTEDVALUE(FactPlanet[MassEarth])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[MassEarth]), "0.00")),
+						3, IF(ISBLANK(SELECTEDVALUE(FactPlanet[Insolation])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[Insolation]), "0.00")),
+						4, IF(ISBLANK(SELECTEDVALUE(FactPlanet[OrbitalPeriodDays])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[OrbitalPeriodDays]), "0.0")),
+						5, IF(ISBLANK(SELECTEDVALUE(FactPlanet[OrbitDistanceAU])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[OrbitDistanceAU]), "0.000")),
+						6, IF(ISBLANK(SELECTEDVALUE(FactPlanet[EquilibriumTempK])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[EquilibriumTempK]), "0")),
+						7, IF(ISBLANK(SELECTEDVALUE(FactPlanet[Eccentricity])), "Not recorded", FORMAT(SELECTEDVALUE(FactPlanet[Eccentricity]), "0.00")),
+						11, FORMAT(SELECTEDVALUE(FactPlanet[DiscoveryYear]), "0"),
+						12, MAXX(FactPlanet, RELATED(DimDiscovery[DiscoveryMethod])),
+						13, MAXX(FactPlanet, RELATED(DimDiscovery[Facility])),
+						14, FORMAT(MAXX(FactPlanet, RELATED(DimStar[DistanceLy])), "#,0.0") & " light-years",
+						15, MAXX(FactPlanet, RELATED(DimStar[StarName])) & " (type " & MAXX(FactPlanet, RELATED(DimStar[SpectralClass])) & ")",
+						16, FORMAT(MAXX(FactPlanet, RELATED(DimStar[StarTempK])), "#,0") & " K (Sun: 5,772 K)",
+						17, IF(ISBLANK(MAXX(FactPlanet, RELATED(DimStar[StarAgeGyr]))), "Not recorded", FORMAT(MAXX(FactPlanet, RELATED(DimStar[StarAgeGyr])), "0.0") & " billion years (Sun: 4.6)"),
+						18, FORMAT(MAXX(FactPlanet, RELATED(DimStar[PlanetsInSystem])), "0"),
+						21, IF([Shortlist Status] = "Ranked", FORMAT([Published Rank], "0") & " of " & CALCULATE([Ranked Candidates], ALL(FactPlanet)), "Not ranked"),
+						22, IF([Shortlist Status] = "Ranked", FORMAT([Rank On Supplied Score], "0") & " of " & CALCULATE([Ranked Candidates], ALL(FactPlanet)), "Not ranked"),
+						23, IF([Shortlist Status] = "Ranked", FORMAT([Evidence-First Rank], "0") & " of " & CALCULATE([Ranked Candidates], ALL(FactPlanet)), "Not ranked"),
+						24, IF([Shortlist Status] = "Ranked", FORMAT([Best-Case Rank], "0") & " of " & CALCULATE([Ranked Candidates], ALL(FactPlanet)), "Not ranked")
+					)
+				)
+		displayFolder: 6 Dossier
+		lineageTag: 271dbb5c-d4f3-415e-a618-c4e0e4fd0f9c
+
+	/// The supplied error, or the assumed one for an estimated size
+	measure 'Dossier Error' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			VAR Lo =
+				SWITCH(R, 1, SELECTEDVALUE(FactPlanet[RadiusEarthLower]), 2, SELECTEDVALUE(FactPlanet[MassEarthLower]), 3, SELECTEDVALUE(FactPlanet[InsolationLower]), 4, SELECTEDVALUE(FactPlanet[OrbitalPeriodDaysLower]), 5, SELECTEDVALUE(FactPlanet[OrbitDistanceAULower]), 6, SELECTEDVALUE(FactPlanet[EquilibriumTempKLower]), 7, SELECTEDVALUE(FactPlanet[EccentricityLower]))
+			VAR Hi =
+				SWITCH(R, 1, SELECTEDVALUE(FactPlanet[RadiusEarthUpper]), 2, SELECTEDVALUE(FactPlanet[MassEarthUpper]), 3, SELECTEDVALUE(FactPlanet[InsolationUpper]), 4, SELECTEDVALUE(FactPlanet[OrbitalPeriodDaysUpper]), 5, SELECTEDVALUE(FactPlanet[OrbitDistanceAUUpper]), 6, SELECTEDVALUE(FactPlanet[EquilibriumTempKUpper]), 7, SELECTEDVALUE(FactPlanet[EccentricityUpper]))
+			VAR Known =
+				SWITCH(R, 1, NOT ISBLANK(SELECTEDVALUE(FactPlanet[RadiusEarth])), 2, NOT ISBLANK(SELECTEDVALUE(FactPlanet[MassEarth])), 3, NOT ISBLANK(SELECTEDVALUE(FactPlanet[Insolation])), 4, NOT ISBLANK(SELECTEDVALUE(FactPlanet[OrbitalPeriodDays])), 5, NOT ISBLANK(SELECTEDVALUE(FactPlanet[OrbitDistanceAU])), 6, NOT ISBLANK(SELECTEDVALUE(FactPlanet[EquilibriumTempK])), 7, NOT ISBLANK(SELECTEDVALUE(FactPlanet[Eccentricity])))
+			RETURN
+				IF(
+					HASONEVALUE(FactPlanet[PlanetKey]) && R <= 7,
+					SWITCH(
+						TRUE(),
+						NOT Known, "-",
+						R = 1 && SELECTEDVALUE(FactPlanet[RadiusSource]) = "Estimated", "-" & FORMAT([Assumed Radius Error Low], "0%") & " / +" & FORMAT([Assumed Radius Error High], "0%") & " assumed",
+						ISBLANK(Lo) || ISBLANK(Hi), "No error given",
+						Lo = 0 && Hi = 0, "Recorded as zero",
+						FORMAT(Lo, "0.0#####") & " / +" & FORMAT(Hi, "0.0#####")
+					)
+				)
+		displayFolder: 6 Dossier
+		lineageTag: 0d5d0113-ee5b-48b0-88fc-c16ee8fe3476
+
+	/// How each fact is known
+	measure 'Dossier Evidence' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				IF(
+					HASONEVALUE(FactPlanet[PlanetKey]) && R <= 7,
+					IF([Dossier Value] = "Not recorded", "Missing", SWITCH(R, 1, [Size Evidence], 2, [Mass Evidence], 3, [Starlight Evidence], 6, "Rough: assumes no air", "Catalogue value"))
+				)
+		displayFolder: 6 Dossier
+		lineageTag: 1d15ca8c-045a-4e7c-84f1-ae6a38ce2596
+
+	/// The same fact for Earth, from RefSolarSystem
+	measure 'Dossier Earth' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				SWITCH(
+					R,
+					1, FORMAT(LOOKUPVALUE(RefSolarSystem[RadiusEarth], RefSolarSystem[PlanetName], "Earth"), "0.00"),
+					2, FORMAT(LOOKUPVALUE(RefSolarSystem[MassEarth], RefSolarSystem[PlanetName], "Earth"), "0.00"),
+					3, FORMAT(LOOKUPVALUE(RefSolarSystem[Insolation], RefSolarSystem[PlanetName], "Earth"), "0.00"),
+					4, FORMAT(LOOKUPVALUE(RefSolarSystem[OrbitalPeriodDays], RefSolarSystem[PlanetName], "Earth"), "0.0"),
+					5, FORMAT(LOOKUPVALUE(RefSolarSystem[OrbitDistanceAU], RefSolarSystem[PlanetName], "Earth"), "0.000"),
+					6, FORMAT(LOOKUPVALUE(RefSolarSystem[EquilibriumTempK], RefSolarSystem[PlanetName], "Earth"), "0"),
+					7, FORMAT(LOOKUPVALUE(RefSolarSystem[Eccentricity], RefSolarSystem[PlanetName], "Earth"), "0.00")
+				)
+		displayFolder: 6 Dossier
+		lineageTag: e8531f20-69ab-46a8-bd61-24e4c82058f2
+
+	/// Bar length for the Dossier charts. Earth = 1
+	measure 'Dossier Bar' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				IF(HASONEVALUE(FactPlanet[PlanetKey]), SWITCH(R, 31, MAXX(FactPlanet, RELATED(DimStar[HZInnerFlux])), 32, SELECTEDVALUE(FactPlanet[Insolation]), 33, MAXX(FactPlanet, RELATED(DimStar[HZOuterFlux])), 41, SELECTEDVALUE(FactPlanet[RadiusEarth]), 42, SELECTEDVALUE(FactPlanet[Insolation])))
+		formatString: 0.00
+		displayFolder: 6 Dossier
+		lineageTag: dbdad9e5-3b01-4207-b1a1-8e03b017e51a
+
+	/// Low end of the range behind a Dossier bar
+	measure 'Dossier Bar Low' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				IF(HASONEVALUE(FactPlanet[PlanetKey]), SWITCH(R, 32, [Starlight Low], 41, [Radius Low], 42, [Starlight Low], [Dossier Bar]))
+		formatString: 0.00
+		displayFolder: 6 Dossier
+		lineageTag: 1a3071d9-05df-43b7-8c49-20ded8f16842
+
+	/// High end of the range behind a Dossier bar
+	measure 'Dossier Bar High' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				IF(HASONEVALUE(FactPlanet[PlanetKey]), SWITCH(R, 32, [Starlight High], 41, [Radius High], 42, [Starlight High], [Dossier Bar]))
+		formatString: 0.00
+		displayFolder: 6 Dossier
+		lineageTag: 5b583a12-a02c-4ed6-930a-9d3b2fd0ed00
+
+	/// Grey zone edges, amber measured, blue estimated
+	measure 'Dossier Bar Colour' =
+			VAR R = SELECTEDVALUE('Dossier Row'[Row Order])
+			RETURN
+				SWITCH(R, 31, "#93A1BC", 33, "#93A1BC", 41, [Size Evidence Colour], "#FFB547")
+		displayFolder: 6 Dossier
+		lineageTag: 5b4399c7-8c35-45f2-8276-a9383e14365a
+
+	/// Names the selected planet and its place
+	measure 'Dossier Headline' =
+			VAR Place = [Published Rank]
+			VAR Suffix = SWITCH(TRUE(), Place = 1, "st", Place = 2, "nd", Place = 3, "rd", "th")
+			RETURN
+				SWITCH(
+					TRUE(),
+					NOT HASONEVALUE(FactPlanet[PlanetKey]), "Pick one planet to see its dossier",
+					[Shortlist Status] = "Ranked", SELECTEDVALUE(FactPlanet[PlanetName]) & " ranks " & Place & Suffix & " of " & CALCULATE([Ranked Candidates], ALL(FactPlanet)),
+					[Shortlist Status] = "Watchlist", SELECTEDVALUE(FactPlanet[PlanetName]) & " is on the watchlist, not ranked",
+					SELECTEDVALUE(FactPlanet[PlanetName]) & " did not make the shortlist"
+				)
+		displayFolder: 6 Dossier
+		lineageTag: b6cca994-1191-4708-b58d-b45525405f9f
+
+	/// Where, when and how the selected planet was found
+	measure 'Dossier Subheadline' =
+			IF(
+				HASONEVALUE(FactPlanet[PlanetKey]),
+				"Found in " & SELECTEDVALUE(FactPlanet[DiscoveryYear]) & " by " & LOWER(MAXX(FactPlanet, RELATED(DimDiscovery[DiscoveryMethod]))) & ", " & FORMAT(MAXX(FactPlanet, RELATED(DimStar[DistanceLy])), "#,0") & " light-years away."
+			)
+		displayFolder: 6 Dossier
+		lineageTag: f6db480f-3eff-45ae-86cc-2da66c6daa13
+
+	/// Says whether the starlight range stays inside the habitable zone
+	measure 'Dossier Zone Title' =
+			VAR Inner = MAXX(FactPlanet, RELATED(DimStar[HZInnerFlux]))
+			VAR Outer = MAXX(FactPlanet, RELATED(DimStar[HZOuterFlux]))
+			VAR Hot = [Starlight High] > Inner
+			VAR Cold = [Starlight Low] < Outer
+			RETURN
+				SWITCH(
+					TRUE(),
+					NOT HASONEVALUE(FactPlanet[PlanetKey]), BLANK(),
+					SELECTEDVALUE(FactPlanet[HZStatus]) <> "In zone", "It is not known to be in the habitable zone",
+					Hot, "It could be too hot: its range crosses the hot edge",
+					Cold, "It could be too cold: its range crosses the cold edge",
+					"Its whole range is inside the habitable zone"
+				)
+		displayFolder: 6 Dossier
+		lineageTag: 115aed9f-def4-4126-a651-2e8c8c92b305
+
+	/// Screen-reader summary of the zone chart
+	measure 'Dossier Zone Alt Text' =
+			VAR Inner = MAXX(FactPlanet, RELATED(DimStar[HZInnerFlux]))
+			VAR Outer = MAXX(FactPlanet, RELATED(DimStar[HZOuterFlux]))
+			VAR Hot = [Starlight High] > Inner
+			VAR Cold = [Starlight Low] < Outer
+			RETURN
+				IF(
+					HASONEVALUE(FactPlanet[PlanetKey]),
+					"Bar chart of starlight, Earth is 1. " & [Dossier Zone Title] & ". Hot edge " & FORMAT(Inner, "0.00") & ", " & SELECTEDVALUE(FactPlanet[PlanetName]) & " " & FORMAT(SELECTEDVALUE(FactPlanet[Insolation]), "0.00") & " with a range of "
+						& FORMAT([Starlight Low], "0.00") & " to " & FORMAT([Starlight High], "0.00") & ", cold edge " & FORMAT(Outer, "0.00") & "."
+				)
+		displayFolder: 6 Dossier
+		lineageTag: 2704d360-ee4f-4780-9a9f-11d6489b275b
+
+	/// Screen-reader summary of the comparison with Earth
+	measure 'Dossier Compare Alt Text' =
+			IF(
+				HASONEVALUE(FactPlanet[PlanetKey]),
+				"Bar chart comparing " & SELECTEDVALUE(FactPlanet[PlanetName]) & " with Earth, where Earth is 1. Size " & FORMAT(SELECTEDVALUE(FactPlanet[RadiusEarth]), "0.00") & ", range " & FORMAT([Radius Low], "0.00") & " to " & FORMAT([Radius High], "0.00")
+					& ". Starlight " & FORMAT(SELECTEDVALUE(FactPlanet[Insolation]), "0.00") & ", range " & FORMAT([Starlight Low], "0.00") & " to " & FORMAT([Starlight High], "0.00") & "."
+			)
+		displayFolder: 6 Dossier
+		lineageTag: f835518c-8b35-4db8-94fe-55715d8be437
+
+	/// Explains the similarity range and what lowers the worst case
+	measure 'Dossier Reason' =
+			VAR SizeGap = MAX(ABS(DIVIDE([Radius Low] - 1, [Radius Low] + 1)), ABS(DIVIDE([Radius High] - 1, [Radius High] + 1)))
+			VAR LightGap = MAX(ABS(DIVIDE([Starlight Low] - 1, [Starlight Low] + 1)), ABS(DIVIDE([Starlight High] - 1, [Starlight High] + 1)))
+			RETURN
+				IF(
+					HASONEVALUE(FactPlanet[PlanetKey]) && NOT ISBLANK([Worst-Case Similarity]),
+					"Its similarity to Earth is " & FORMAT([Worst-Case Similarity], "0.000") & " at worst and " & FORMAT([Best-Case Similarity], "0.000") & " at best, where Earth is 1. "
+						& IF([Shortlist Status] = "Ranked", "We rank by the worst case. ")
+						& IF(SizeGap > LightGap, "Size", "Starlight") & " lowers its worst case more than " & IF(SizeGap > LightGap, "starlight", "size") & " does."
+				)
+		displayFolder: 6 Dossier
+		lineageTag: ef5cd2e3-316e-4717-8626-5b38f6e62dfd
+
+	/// Lists every warning the data gives for the selected planet
+	measure 'Dossier Caution' =
+			VAR Inner = MAXX(FactPlanet, RELATED(DimStar[HZInnerFlux]))
+			VAR Outer = MAXX(FactPlanet, RELATED(DimStar[HZOuterFlux]))
+			VAR Hot = [Starlight High] > Inner
+			VAR Cold = [Starlight Low] < Outer
+			VAR Est = SELECTEDVALUE(FactPlanet[RadiusSource]) = "Estimated"
+			VAR Msg =
+				IF(SELECTEDVALUE(FactPlanet[IsControversial]), "The catalogue flags this planet as controversial. ")
+					& IF(Est, "Its size is only estimated. " & IF([Radius High] > 1.6, "At the top of our assumed range it would be too big to count as rocky. "))
+					& IF(NOT Est && [Radius High] > 1.6, "Its size range goes past our rocky limit of 1.6. ")
+					& SWITCH([Mass Evidence], "Minimum mass only", "Its mass is a minimum. ", "Estimated from size", "Its mass is estimated from its size. ", "Upper limit", "Its mass is only an upper limit. ")
+					& IF(SELECTEDVALUE(FactPlanet[HZStatus]) = "In zone" && (Hot || Cold), "It may lie outside the habitable zone. ")
+					& IF(SELECTEDVALUE(FactPlanet[InsolationLower]) = 0 && SELECTEDVALUE(FactPlanet[InsolationUpper]) = 0 && NOT ISBLANK(SELECTEDVALUE(FactPlanet[InsolationUpper])), "Its starlight error is recorded as zero, which is not credible. ")
+					& IF(MAXX(FactPlanet, RELATED(DimStar[HZModelRange])) = "Extrapolated", "Its star is outside the range the zone model was built for. ")
+			RETURN
+				IF(HASONEVALUE(FactPlanet[PlanetKey]), IF(Msg = "", "The data gives no extra warnings.", TRIM(Msg)))
+		displayFolder: 6 Dossier
+		lineageTag: 212d5fb4-2cae-449c-a95b-2cdaffe2982f
+
 	/// Unique planet key
 	column PlanetKey
 		dataType: int64

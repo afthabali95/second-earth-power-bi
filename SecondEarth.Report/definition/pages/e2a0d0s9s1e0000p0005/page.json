@@ -1,0 +1,110 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "e2a0d0s9s1e0000p0005",
+  "displayName": "Candidate Dossier",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "doszone",
+      "target": "doscompare",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doszone",
+      "target": "dosfacts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doszone",
+      "target": "dosfound",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doszone",
+      "target": "dosranks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doscompare",
+      "target": "doszone",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doscompare",
+      "target": "dosfacts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doscompare",
+      "target": "dosfound",
+      "type": "NoFilter"
+    },
+    {
+      "source": "doscompare",
+      "target": "dosranks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfacts",
+      "target": "doszone",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfacts",
+      "target": "doscompare",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfacts",
+      "target": "dosfound",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfacts",
+      "target": "dosranks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfound",
+      "target": "doszone",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfound",
+      "target": "doscompare",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfound",
+      "target": "dosfacts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosfound",
+      "target": "dosranks",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosranks",
+      "target": "doszone",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosranks",
+      "target": "doscompare",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosranks",
+      "target": "dosfacts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "dosranks",
+      "target": "dosfound",
+      "type": "NoFilter"
+    }
+  ]
+}

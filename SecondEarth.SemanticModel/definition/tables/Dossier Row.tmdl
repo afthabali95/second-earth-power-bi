@@ -1,0 +1,66 @@
+/// Row labels for the Candidate Dossier tables and charts. Holds no planet data
+table 'Dossier Row'
+	lineageTag: 0cf5d9c9-6606-47e1-9044-99b2024062a8
+
+	/// Sort order and row number used by the Dossier measures
+	column 'Row Order'
+		isHidden
+		formatString: 0
+		lineageTag: 0a62286c-534e-4b21-a4ac-49c775880cc5
+		summarizeBy: none
+		sourceColumn: [Row Order]
+
+		annotation SummarizationSetBy = User
+
+	/// Label shown on the Dossier page
+	column Fact
+		lineageTag: c58f55dd-2705-4fbd-8a14-112436d2e549
+		summarizeBy: none
+		sourceColumn: [Fact]
+		sortByColumn: 'Row Order'
+
+		annotation SummarizationSetBy = User
+
+	/// Which Dossier visual uses the row
+	column Section
+		lineageTag: ade34791-c142-48b3-8387-fae11730dd11
+		summarizeBy: none
+		sourceColumn: [Section]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Dossier Row' = calculated
+		mode: import
+		source =
+				DATATABLE(
+					"Row Order", INTEGER, "Fact", STRING, "Section", STRING,
+					{
+						{1, "Size (Earth radii)", "Planet"},
+						{2, "Mass (Earth masses)", "Planet"},
+						{3, "Starlight (Earth = 1)", "Planet"},
+						{4, "Year length (days)", "Planet"},
+						{5, "Distance from star (AU)", "Planet"},
+						{6, "Temperature, no air (K)", "Planet"},
+						{7, "Orbit stretch (0 = circle)", "Planet"},
+						{11, "Year found", "Discovery"},
+						{12, "Method", "Discovery"},
+						{13, "Observatory", "Discovery"},
+						{14, "Distance from us", "Discovery"},
+						{15, "Star", "Discovery"},
+						{16, "Star temperature", "Discovery"},
+						{17, "Star age", "Discovery"},
+						{18, "Known planets in system", "Discovery"},
+						{21, "Worst case (our ranking)", "Rank"},
+						{22, "Supplied score", "Rank"},
+						{23, "Evidence first", "Rank"},
+						{24, "Best case", "Rank"},
+						{31, "Hot edge of zone", "Zone"},
+						{32, "This planet", "Zone"},
+						{33, "Cold edge of zone", "Zone"},
+						{41, "Size", "Compare"},
+						{42, "Starlight", "Compare"}
+					}
+				)
+
+	annotation PBI_Id = 0894a0767c5e41e7b8a0ad9e7001d201
+

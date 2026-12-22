@@ -21,6 +21,7 @@ ref table RefSolarSystem
 ref table DateTableTemplate_9004b871-5019-4295-be17-138999418d43
 ref table LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a
 ref table 'Size Error Setting'
+ref table 'Dossier Row'
 
 ref cultureInfo en-CA
 
