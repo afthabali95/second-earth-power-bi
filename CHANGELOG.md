@@ -40,3 +40,6 @@
 
 **Export**
 - Saved the finished report as `SecondEarth.pbix`: four pages, 32 built-in visuals, data included, slider at 100%, Dossier on TOI-700 d.
+
+**Repository**
+- Added `README.md` and an image of each report page in `images/`, exported from `SecondEarth.pbix`.
