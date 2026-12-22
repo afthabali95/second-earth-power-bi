@@ -1,5 +1,9 @@
 # Change Log
 
+## Documentation
+
+- Added a four-page walkthrough with direct links to report screenshots, ranking methodology and DAX measures.
+
 ## 2026-12-22
 
 **Methodology**

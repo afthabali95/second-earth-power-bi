@@ -27,6 +27,15 @@ The full method, formula and limits are in [METHODOLOGY.md](METHODOLOGY.md).
 
 ## The report
 
+### A two-minute walkthrough
+
+1. Start with [The Census](images/the-census.png) and follow the filters from 6,470 planets to 21 candidates.
+2. Open [The Shortlist](images/the-shortlist.png). Three controversial candidates are excluded. Compare the lower and upper similarity scores for the remaining 18.
+3. Select TOI-700 d in the [Candidate Dossier](images/candidate-dossier.png). Its starlight range explains why even the top-ranked planet could fall outside the habitable zone.
+4. In [How Sure Are We?](images/how-sure-are-we.png), change the size assumption, then compare ranking methods. TOI-700 d stays first across the nine size settings but falls to 13th when evidence quality takes priority.
+
+To inspect the calculation, compare the [ranking method](METHODOLOGY.md) with the [DAX measures](SecondEarth.SemanticModel/definition/tables/FactPlanet.tmdl).
+
 ### The Census
 What has been found so far, how it was found, and how 6,470 planets narrow down to 18.
 
