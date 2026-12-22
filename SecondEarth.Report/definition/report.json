@@ -52,21 +52,6 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "fabric_16_color22120285643756954.png",
-          "path": "fabric_16_color22120285643756954.png",
-          "type": "Image"
-        },
-        {
-          "name": "Feature@2x_(1)017972223619712402.png",
-          "path": "Feature@2x_(1)017972223619712402.png",
-          "type": "Image"
-        },
-        {
-          "name": "power-bi-cutie-peek-hires820000240712071.png",
-          "path": "power-bi-cutie-peek-hires820000240712071.png",
-          "type": "Image"
-        },
-        {
           "name": "SecondEarthDark.json",
           "path": "SecondEarthDark.json",
           "type": "CustomTheme"

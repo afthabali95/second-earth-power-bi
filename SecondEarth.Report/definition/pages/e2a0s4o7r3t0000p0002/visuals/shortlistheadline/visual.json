@@ -7,7 +7,7 @@
     "z": 0,
     "height": 64,
     "width": 1840,
-    "tabOrder": 0
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -188,8 +188,13 @@
           "properties": {
             "altText": {
               "expr": {
-                "Literal": {
-                  "Value": "'Headline naming the three planets recommended first'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Shortlist Headline"
                 }
               }
             }

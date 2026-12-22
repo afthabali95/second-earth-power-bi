@@ -1,9 +1,0 @@
-{
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
-  "name": "8d8887fb230c2b1b60a0",
-  "displayName": "Read Me",
-  "displayOption": "FitToPage",
-  "height": 1080,
-  "width": 1920,
-  "visibility": "HiddenInViewMode"
-}
