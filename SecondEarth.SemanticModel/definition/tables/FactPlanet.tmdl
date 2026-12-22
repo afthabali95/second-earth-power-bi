@@ -1,0 +1,780 @@
+table FactPlanet
+	lineageTag: 029ebfa6-d9cc-4dbe-ad55-55d4b2c87bd4
+
+	/// Number of confirmed planets in the current selection
+	measure 'Planets' = COALESCE(COUNTROWS(FactPlanet), 0)
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: de7d2a61-026c-4eee-b560-efc5d01b145d
+
+	/// Planets as a share of everything selected on the page
+	measure 'Share of Planets' = DIVIDE([Planets], CALCULATE([Planets], ALLSELECTED()))
+		formatString: 0.0%
+		displayFolder: 1 Census
+		lineageTag: 95833584-0b18-48a6-b5af-1130d1d6e945
+
+	/// Planets with enough data to place them relative to the habitable zone
+	measure 'Planets With Known Zone Status' = CALCULATE([Planets], KEEPFILTERS(FactPlanet[HZStatus] <> "Unknown"))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 280ecfa3-31e3-40bb-ab5c-6875b4a42b9b
+
+	/// Planets whose best-estimate starlight falls in the habitable zone. Not evidence of habitability
+	measure 'Planets In Zone' = CALCULATE([Planets], KEEPFILTERS(FactPlanet[HZStatus] = "In zone"))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 2eb37978-3927-4bc3-80db-ac604ee30101
+
+	/// Baseline candidates: best-estimate rocky size and in the habitable zone
+	measure 'Rocky Planets In Zone' = CALCULATE([Planets], KEEPFILTERS(FactPlanet[IsBaselineCandidate] = TRUE()))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: bd9a6c3f-9b2f-4034-b013-512fa44ba0b6
+
+	/// Baseline candidates that are not flagged controversial
+	measure 'Ranked Candidates' = CALCULATE([Rocky Planets In Zone], KEEPFILTERS(FactPlanet[IsControversial] = FALSE()))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 1d446aac-cb9d-4ac6-a0ab-19927724d217
+
+	/// Baseline candidates flagged controversial: shown, but not ranked
+	measure 'Watchlist Planets' = CALCULATE([Rocky Planets In Zone], KEEPFILTERS(FactPlanet[IsControversial] = TRUE()))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: c9ee7320-11ce-427d-9a80-de544a707ac2
+
+	/// Planets with no size value. Missing is not zero
+	measure 'Missing Size' = COALESCE(COUNTROWS(FILTER(FactPlanet, ISBLANK(FactPlanet[RadiusEarth]))), 0)
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 16e82517-22d1-432d-b14e-0f753e95e61f
+
+	/// Share of planets with no size value
+	measure 'Missing Size %' = DIVIDE([Missing Size], [Planets])
+		formatString: 0.0%
+		displayFolder: 1 Census
+		lineageTag: 333cfa94-2d49-4025-a0dc-7af5a189db48
+
+	/// Planets with no mass value. Missing is not zero
+	measure 'Missing Mass' = COALESCE(COUNTROWS(FILTER(FactPlanet, ISBLANK(FactPlanet[MassEarth]))), 0)
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: d7420643-2944-40f6-89a7-93b4b4520b37
+
+	/// Share of planets with no mass value
+	measure 'Missing Mass %' = DIVIDE([Missing Mass], [Planets])
+		formatString: 0.0%
+		displayFolder: 1 Census
+		lineageTag: da5f146b-c71f-4959-91a8-20656fcaf676
+
+	/// Planets with no starlight value. Missing is not zero
+	measure 'Missing Starlight' = COALESCE(COUNTROWS(FILTER(FactPlanet, ISBLANK(FactPlanet[Insolation]))), 0)
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: db9a3c48-caab-4911-8660-5c60be962404
+
+	/// Share of planets with no starlight value
+	measure 'Missing Starlight %' = DIVIDE([Missing Starlight], [Planets])
+		formatString: 0.0%
+		displayFolder: 1 Census
+		lineageTag: 37d3fed5-2dc4-4b8e-9476-75ade49a8f71
+
+	/// ASSUMPTION: how far below an estimated radius the true value may be. From 360 supplied planets with measured size and mass (16th percentile)
+	measure 'Assumed Radius Error Low' = 0.22
+		formatString: 0%
+		displayFolder: 2 Similarity range
+		lineageTag: 233699ea-30a2-4c53-af7f-e3d7274c3a72
+
+	/// ASSUMPTION: how far above an estimated radius the true value may be. From 360 supplied planets with measured size and mass (84th percentile)
+	measure 'Assumed Radius Error High' = 0.39
+		formatString: 0%
+		displayFolder: 2 Similarity range
+		lineageTag: e5a68918-b396-4639-bed7-e89386c70073
+
+	/// Low end of the radius range for one planet. Uses the supplied error, or the stated assumption when the radius is only estimated
+	measure 'Radius Low' =
+			VAR R = SELECTEDVALUE(FactPlanet[RadiusEarth])
+			VAR Offset = SELECTEDVALUE(FactPlanet[RadiusEarthLower])
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(R), BLANK(),
+					NOT ISBLANK(Offset), MAX(R + Offset, 0),
+					SELECTEDVALUE(FactPlanet[RadiusSource]) = "Estimated", R * (1 - [Assumed Radius Error Low])
+				)
+		formatString: 0.00
+		displayFolder: 2 Similarity range
+		lineageTag: 65ac08e6-41e2-48ab-ad36-b307dc463cb1
+
+	/// Low end of the starlight range for one planet. Blank when no error is supplied
+	measure 'Starlight Low' =
+			VAR S = SELECTEDVALUE(FactPlanet[Insolation])
+			VAR Offset = SELECTEDVALUE(FactPlanet[InsolationLower])
+			RETURN
+				IF(NOT ISBLANK(S) && NOT ISBLANK(Offset), MAX(S + Offset, 0))
+		formatString: 0.00
+		displayFolder: 2 Similarity range
+		lineageTag: 25bf0f53-0cc2-415e-8d96-4f0f5e133434
+
+	/// High end of the radius range for one planet. Uses the supplied error, or the stated assumption when the radius is only estimated
+	measure 'Radius High' =
+			VAR R = SELECTEDVALUE(FactPlanet[RadiusEarth])
+			VAR Offset = SELECTEDVALUE(FactPlanet[RadiusEarthUpper])
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(R), BLANK(),
+					NOT ISBLANK(Offset), MAX(R + Offset, 0),
+					SELECTEDVALUE(FactPlanet[RadiusSource]) = "Estimated", R * (1 + [Assumed Radius Error High])
+				)
+		formatString: 0.00
+		displayFolder: 2 Similarity range
+		lineageTag: 4b365902-ca7c-44d7-8114-6605dec74ae8
+
+	/// High end of the starlight range for one planet. Blank when no error is supplied
+	measure 'Starlight High' =
+			VAR S = SELECTEDVALUE(FactPlanet[Insolation])
+			VAR Offset = SELECTEDVALUE(FactPlanet[InsolationUpper])
+			RETURN
+				IF(NOT ISBLANK(S) && NOT ISBLANK(Offset), MAX(S + Offset, 0))
+		formatString: 0.00
+		displayFolder: 2 Similarity range
+		lineageTag: 6d677b0f-abb8-4070-bb71-e00074f5e1bf
+
+	/// Supplied Earth Similarity for one planet (Earth = 1). Not a measure of habitability
+	measure 'Similarity' = SELECTEDVALUE(FactPlanet[EarthSimilarity])
+		formatString: 0.000
+		displayFolder: 2 Similarity range
+		lineageTag: e2b5eea2-92a0-4b9b-a3dc-fcaefe0cff39
+
+	/// Lowest Earth Similarity the size and starlight ranges allow. This sets the shortlist order
+	measure 'Worst-Case Similarity' =
+			VAR RL = [Radius Low]
+			VAR RH = [Radius High]
+			VAR SL = [Starlight Low]
+			VAR SH = [Starlight High]
+			VAR DR = MAX(ABS(DIVIDE(RL - 1, RL + 1)), ABS(DIVIDE(RH - 1, RH + 1)))
+			VAR DS = MAX(ABS(DIVIDE(SL - 1, SL + 1)), ABS(DIVIDE(SH - 1, SH + 1)))
+			RETURN
+				IF(
+					NOT ISBLANK(RL) && NOT ISBLANK(RH) && NOT ISBLANK(SL) && NOT ISBLANK(SH),
+					1 - SQRT((DR * DR + DS * DS) / 2)
+				)
+		formatString: 0.000
+		displayFolder: 2 Similarity range
+		lineageTag: 59749e59-99d7-4190-8594-5b09fb84a438
+
+	/// Highest Earth Similarity the size and starlight ranges allow
+	measure 'Best-Case Similarity' =
+			VAR RL = [Radius Low]
+			VAR RH = [Radius High]
+			VAR SL = [Starlight Low]
+			VAR SH = [Starlight High]
+			VAR RB = MIN(MAX(1, RL), RH)
+			VAR SB = MIN(MAX(1, SL), SH)
+			VAR DR = DIVIDE(RB - 1, RB + 1)
+			VAR DS = DIVIDE(SB - 1, SB + 1)
+			RETURN
+				IF(
+					NOT ISBLANK(RL) && NOT ISBLANK(RH) && NOT ISBLANK(SL) && NOT ISBLANK(SH),
+					1 - SQRT((DR * DR + DS * DS) / 2)
+				)
+		formatString: 0.000
+		displayFolder: 2 Similarity range
+		lineageTag: ed495ae8-0c1d-4a40-9581-c229ba604210
+
+	/// Shortlist position by worst-case similarity. Fixed: slicers do not change it. Ties go to the higher supplied score, then the lower planet key
+	measure 'Candidate Rank' =
+			VAR ThisKey = SELECTEDVALUE(FactPlanet[PlanetKey])
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetKey]), "@Score", ROUND([Worst-Case Similarity], 6), "@Tie", [Similarity]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR ThisRow = FILTER(Pool, [PlanetKey] = ThisKey)
+			VAR ThisScore = MAXX(ThisRow, [@Score])
+			VAR ThisTie = MAXX(ThisRow, [@Tie])
+			RETURN
+				IF(
+					NOT ISBLANK(ThisKey) && NOT ISEMPTY(ThisRow) && NOT ISBLANK(ThisScore),
+					1 + COUNTROWS(
+						FILTER(
+							Pool,
+							[@Score] > ThisScore
+								|| ([@Score] = ThisScore && [@Tie] > ThisTie)
+								|| ([@Score] = ThisScore && [@Tie] = ThisTie && [PlanetKey] < ThisKey)
+						)
+					)
+				)
+		formatString: 0
+		displayFolder: 3 Shortlist
+		lineageTag: 5b56b045-7e60-4f4b-8b80-ad040664f705
+
+	/// Comparison only: position if ranked on the supplied score and uncertainty were ignored
+	measure 'Rank On Supplied Score' =
+			VAR ThisKey = SELECTEDVALUE(FactPlanet[PlanetKey])
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetKey]), "@Score", ROUND([Similarity], 6), "@Tie", [Similarity]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR ThisRow = FILTER(Pool, [PlanetKey] = ThisKey)
+			VAR ThisScore = MAXX(ThisRow, [@Score])
+			VAR ThisTie = MAXX(ThisRow, [@Tie])
+			RETURN
+				IF(
+					NOT ISBLANK(ThisKey) && NOT ISEMPTY(ThisRow) && NOT ISBLANK(ThisScore),
+					1 + COUNTROWS(
+						FILTER(
+							Pool,
+							[@Score] > ThisScore
+								|| ([@Score] = ThisScore && [@Tie] > ThisTie)
+								|| ([@Score] = ThisScore && [@Tie] = ThisTie && [PlanetKey] < ThisKey)
+						)
+					)
+				)
+		formatString: 0
+		displayFolder: 3 Shortlist
+		lineageTag: 13ad07f9-dee4-482c-ba92-14d65d58b575
+
+	/// Ranked, Watchlist (controversial) or blank
+	measure 'Shortlist Status' =
+			SWITCH(
+				TRUE(),
+				NOT HASONEVALUE(FactPlanet[PlanetKey]) || NOT SELECTEDVALUE(FactPlanet[IsBaselineCandidate]), BLANK(),
+				SELECTEDVALUE(FactPlanet[IsControversial]), "Watchlist",
+				"Ranked"
+			)
+		displayFolder: 3 Shortlist
+		lineageTag: ddfcaab2-6516-4e5b-89f7-234e3cc11b53
+
+	/// How the radius is known
+	measure 'Size Evidence' =
+			VAR Src = SELECTEDVALUE(FactPlanet[RadiusSource])
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(Src), BLANK(),
+					Src = "Estimated", "Estimated: error assumed",
+					Src = "Measured" && ISBLANK(SELECTEDVALUE(FactPlanet[RadiusEarthUpper])), "Measured: no error given",
+					Src
+				)
+		displayFolder: 4 Evidence
+		lineageTag: 1a5542b6-a2ea-4192-bcd5-b7e6a8b69187
+
+	/// How the mass is known. A minimum mass is not a true mass
+	measure 'Mass Evidence' =
+			VAR Src = SELECTEDVALUE(FactPlanet[MassSource])
+			VAR Kind = SELECTEDVALUE(FactPlanet[MassType])
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(Src), BLANK(),
+					Src = "Measured" && Kind IN {"Msini", "Msin(i)/sin(i)"}, "Minimum mass only",
+					Src = "Estimated", "Estimated from size",
+					Src
+				)
+		displayFolder: 4 Evidence
+		lineageTag: e4e3a56b-aa02-4a97-9548-67bfbc9f371a
+
+	/// How starlight is known. An error recorded as exactly zero is flagged as not credible
+	measure 'Starlight Evidence' =
+			VAR Src = SELECTEDVALUE(FactPlanet[InsolationSource])
+			VAR Up = SELECTEDVALUE(FactPlanet[InsolationUpper])
+			VAR Lo = SELECTEDVALUE(FactPlanet[InsolationLower])
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(Src), BLANK(),
+					Src <> "Measured", Src,
+					ISBLANK(Up) || ISBLANK(Lo), "Measured: no error given",
+					Up = 0 && Lo = 0, "Error recorded as zero: not credible",
+					Src
+				)
+		displayFolder: 4 Evidence
+		lineageTag: 7b040744-4e27-4889-9d13-07e35ca070bf
+
+	/// Headline for The Census. Ignores slicers
+	measure 'Census Headline' =
+			"We've found " & FORMAT(CALCULATE([Planets], ALL(FactPlanet)), "#,0") & " worlds. Only "
+				& FORMAT(CALCULATE([Rocky Planets In Zone], ALL(FactPlanet)), "#,0") & " look rocky and temperate."
+		displayFolder: 5 Headlines
+		lineageTag: f8f5fbed-24a9-4e1f-9ac3-8ec248744358
+
+	/// Headline for The Shortlist: names the top three. Ignores slicers
+	measure 'Shortlist Headline' =
+			VAR Ranked =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetName]), "@Rank", [Candidate Rank]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR Top3 = FILTER(Ranked, NOT ISBLANK([@Rank]) && [@Rank] <= 3)
+			RETURN
+				"Point the telescope first at " & CONCATENATEX(Top3, [PlanetName], ", then ", [@Rank], ASC) & "."
+		displayFolder: 5 Headlines
+		lineageTag: 4511aaea-6ef9-456b-8167-94f5e70624e8
+
+	/// Bar colour: amber when size is measured, blue when it is only estimated
+	measure 'Size Evidence Colour' = IF(SELECTEDVALUE(FactPlanet[RadiusSource]) = "Measured", "#FFB547", "#6FA8FF")
+		displayFolder: 4 Evidence
+		lineageTag: ffa9406e-9bbe-49c4-b7e6-aace4bd46f3a
+
+	/// States what Earth-like means on The Shortlist. Ignores slicers
+	measure 'Earth-like Definition' =
+			"Rocky size (0.5 to 1.6 Earth radii), inside its star's habitable zone, and not flagged controversial. That leaves "
+				& FORMAT(CALCULATE([Ranked Candidates], ALL(FactPlanet)), "#,0") & " of " & FORMAT(CALCULATE([Planets], ALL(FactPlanet)), "#,0")
+				& " planets. We rank them by worst case: the lowest similarity their error ranges allow. Earth-like does not mean habitable."
+		displayFolder: 5 Headlines
+		lineageTag: 990a2582-843f-43b0-bb04-02451ed9efce
+
+	/// States how much data is missing and how it was handled. Ignores slicers
+	measure 'Missing Data Note' =
+			VAR EstimatedSize =
+				CALCULATE([Ranked Candidates], ALL(FactPlanet), FactPlanet[RadiusSource] = "Estimated")
+			RETURN
+				"Missing values stay missing. Across the catalogue, " & FORMAT(CALCULATE([Missing Size], ALL(FactPlanet)), "#,0") & " planets have no size and "
+					& FORMAT(CALCULATE([Missing Starlight], ALL(FactPlanet)), "#,0") & " have no starlight value, so they cannot be scored. "
+					& EstimatedSize & " of the " & CALCULATE([Ranked Candidates], ALL(FactPlanet))
+					& " ranked planets have only an estimated size. We assume the true size could be "
+					& FORMAT([Assumed Radius Error Low], "0%") & " smaller or " & FORMAT([Assumed Radius Error High], "0%") & " larger."
+		displayFolder: 5 Headlines
+		lineageTag: 815906fa-3c76-4da3-bfaa-b80b49ee49dc
+
+	/// Screen-reader summary of the ranking chart
+	measure 'Shortlist Chart Alt Text' =
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetName]), "@Rank", [Candidate Rank], "@Worst", [Worst-Case Similarity], "@Best", [Best-Case Similarity]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR FirstRow = FILTER(Pool, [@Rank] = 1)
+			VAR LastRow = TOPN(1, Pool, [@Rank], DESC)
+			RETURN
+				"Bar chart of " & COUNTROWS(Pool) & " planets ranked by worst-case similarity to Earth. First is " & MAXX(FirstRow, [PlanetName])
+					& ", at least " & FORMAT(MAXX(FirstRow, [@Worst]), "0.00") & " and at most " & FORMAT(MAXX(FirstRow, [@Best]), "0.00")
+					& ". Last is " & MAXX(LastRow, [PlanetName]) & ", at least " & FORMAT(MAXX(LastRow, [@Worst]), "0.00") & "."
+		displayFolder: 5 Headlines
+		lineageTag: 7cf6be20-9b59-40f8-b9ff-1841db658d44
+
+	/// Unique planet key
+	column PlanetKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f859c044-2d8d-445c-b809-22bc1f36fe04
+		summarizeBy: count
+		sourceColumn: PlanetKey
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Catalogue name. The letter after the star name is the order it was found, not its position
+	column PlanetName
+		dataType: string
+		lineageTag: e6d33b62-59c3-4404-8cb4-1c76868aed6e
+		summarizeBy: none
+		sourceColumn: PlanetName
+
+	/// Key to DimStar
+	column StarKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db616f74-f890-4774-a731-276074dbc8ef
+		summarizeBy: none
+		sourceColumn: StarKey
+
+	/// Key to DimDiscovery
+	column DiscoveryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 72e5a115-aee8-48a1-a68b-9e7b7befa6a1
+		summarizeBy: none
+		sourceColumn: DiscoveryKey
+
+	/// Year the discovery was published
+	column DiscoveryYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 4eaea916-f0ab-4a03-b277-f8a6116dab08
+		summarizeBy: none
+		sourceColumn: DiscoveryYear
+
+	/// Letter given to the planet within its system
+	column PlanetLetter
+		dataType: string
+		lineageTag: f4962886-a0e3-43f1-9f17-7dce85dbb286
+		summarizeBy: none
+		sourceColumn: PlanetLetter
+
+	/// Astronomers have questioned whether this planet is real
+	column IsControversial
+		dataType: boolean
+		lineageTag: ed3ba006-698c-41ac-bb42-ef9e71486028
+		summarizeBy: none
+		sourceColumn: IsControversial
+
+	/// How long one orbit of its star takes, in days. Earth = 365.25
+	column OrbitalPeriodDays
+		dataType: double
+		lineageTag: cec88dda-a668-4b60-87db-766b521ec71b
+		summarizeBy: sum
+		sourceColumn: OrbitalPeriodDays
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above OrbitalPeriodDays the true value could reasonably be
+	column OrbitalPeriodDaysUpper
+		dataType: double
+		lineageTag: 77f89aed-44ad-4b65-a6fe-f3a795dc66db
+		summarizeBy: sum
+		sourceColumn: OrbitalPeriodDaysUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below OrbitalPeriodDays the true value could reasonably be (stored as a negative number)
+	column OrbitalPeriodDaysLower
+		dataType: double
+		lineageTag: 322451ac-ddbb-4ba2-af51-dacdb765aa80
+		summarizeBy: sum
+		sourceColumn: OrbitalPeriodDaysLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Average distance from its star in AU (Earth-Sun distance = 1)
+	column OrbitDistanceAU
+		dataType: double
+		lineageTag: 58b0f972-d701-401b-a1a5-4d49021244af
+		summarizeBy: sum
+		sourceColumn: OrbitDistanceAU
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above OrbitDistanceAU the true value could reasonably be
+	column OrbitDistanceAUUpper
+		dataType: double
+		lineageTag: 03e30e33-92cc-433c-a2b3-23b5dfc072dc
+		summarizeBy: sum
+		sourceColumn: OrbitDistanceAUUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below OrbitDistanceAU the true value could reasonably be (stored as a negative number)
+	column OrbitDistanceAULower
+		dataType: double
+		lineageTag: 3c25ade2-8437-4dce-ba39-198a0a008a7a
+		summarizeBy: sum
+		sourceColumn: OrbitDistanceAULower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Planet size in Earth radii. Earth = 1
+	column RadiusEarth
+		dataType: double
+		lineageTag: 5a604769-2d7e-4a0c-8492-5c431f9e8362
+		summarizeBy: sum
+		sourceColumn: RadiusEarth
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above RadiusEarth the true value could reasonably be
+	column RadiusEarthUpper
+		dataType: double
+		lineageTag: 0602017f-30d7-4eca-9a2f-a9aa77268640
+		summarizeBy: sum
+		sourceColumn: RadiusEarthUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below RadiusEarth the true value could reasonably be (stored as a negative number)
+	column RadiusEarthLower
+		dataType: double
+		lineageTag: 69d5709e-ac7a-4bde-8884-bf554ac60b30
+		summarizeBy: sum
+		sourceColumn: RadiusEarthLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Measured, Estimated (calculated from another value), Upper/Lower limit, or Missing
+	column RadiusSource
+		dataType: string
+		lineageTag: 9bb88f1a-ff80-485a-9bde-044c60dccd0c
+		summarizeBy: none
+		sourceColumn: RadiusSource
+
+	/// Planet mass in Earth masses. Earth = 1. Often a minimum mass - see MassType
+	column MassEarth
+		dataType: double
+		lineageTag: bcaa892a-bf83-4ef6-9ca1-4ad8cf8a8ecd
+		summarizeBy: sum
+		sourceColumn: MassEarth
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above MassEarth the true value could reasonably be
+	column MassEarthUpper
+		dataType: double
+		lineageTag: bf0c95d2-c899-4a8e-8373-a6cd1b8b6974
+		summarizeBy: sum
+		sourceColumn: MassEarthUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below MassEarth the true value could reasonably be (stored as a negative number)
+	column MassEarthLower
+		dataType: double
+		lineageTag: 8d776f37-fb39-451d-9a0b-222b101f21a0
+		summarizeBy: sum
+		sourceColumn: MassEarthLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Whether the mass is a true mass, a minimum mass (M sin i), or estimated from the radius
+	column MassType
+		dataType: string
+		lineageTag: 71e3da74-f4dc-419d-b599-8c79ad7de7d1
+		summarizeBy: none
+		sourceColumn: MassType
+
+	/// Measured, Estimated, Upper/Lower limit, or Missing
+	column MassSource
+		dataType: string
+		lineageTag: 583eb681-8042-4f37-b947-f61b1f44f56f
+		summarizeBy: none
+		sourceColumn: MassSource
+
+	/// How stretched the orbit is. 0 = circle, near 1 = very elongated. Earth = 0.017
+	column Eccentricity
+		dataType: double
+		lineageTag: 8eeb39c4-4fd9-4985-935c-ba70cee4185d
+		summarizeBy: sum
+		sourceColumn: Eccentricity
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above Eccentricity the true value could reasonably be
+	column EccentricityUpper
+		dataType: double
+		lineageTag: 84bd503c-c4fe-48e6-a1fa-ea5035390dbb
+		summarizeBy: sum
+		sourceColumn: EccentricityUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below Eccentricity the true value could reasonably be (stored as a negative number)
+	column EccentricityLower
+		dataType: double
+		lineageTag: 4e94a660-b92f-4570-844c-28bea42529cd
+		summarizeBy: sum
+		sourceColumn: EccentricityLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Starlight the planet receives. Earth = 1
+	column Insolation
+		dataType: double
+		lineageTag: 0fb225ea-4344-444b-847c-e593d0189613
+		summarizeBy: sum
+		sourceColumn: Insolation
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above Insolation the true value could reasonably be
+	column InsolationUpper
+		dataType: double
+		lineageTag: d4b3dbd2-b69d-4a53-80e6-9f39bbe8fe52
+		summarizeBy: sum
+		sourceColumn: InsolationUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below Insolation the true value could reasonably be (stored as a negative number)
+	column InsolationLower
+		dataType: double
+		lineageTag: 88dff10b-4a97-417b-b873-c54862794471
+		summarizeBy: sum
+		sourceColumn: InsolationLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Measured, Upper/Lower limit, or Missing
+	column InsolationSource
+		dataType: string
+		lineageTag: a03f5909-133c-4254-83cc-114338bf8e70
+		summarizeBy: none
+		sourceColumn: InsolationSource
+
+	/// Rough temperature in kelvin with no atmosphere. Earth = about 255 K
+	column EquilibriumTempK
+		dataType: double
+		lineageTag: e5c2e500-cd41-45b6-b27a-c37cb40adab0
+		summarizeBy: sum
+		sourceColumn: EquilibriumTempK
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far above EquilibriumTempK the true value could reasonably be
+	column EquilibriumTempKUpper
+		dataType: double
+		lineageTag: fee1d22f-8c44-46b3-ba9f-27aa56acf4ff
+		summarizeBy: sum
+		sourceColumn: EquilibriumTempKUpper
+
+		annotation SummarizationSetBy = Automatic
+
+	/// How far below EquilibriumTempK the true value could reasonably be (stored as a negative number)
+	column EquilibriumTempKLower
+		dataType: double
+		lineageTag: 917db0ab-14c8-4b67-933c-ab584b3b1b13
+		summarizeBy: sum
+		sourceColumn: EquilibriumTempKLower
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date the data was frozen
+	column SnapshotDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: be165fb9-772b-4af7-8fb4-ef6722f03849
+		summarizeBy: none
+		sourceColumn: SnapshotDate
+
+		variation Variation
+			isDefault
+			relationship: 7430b763-84b3-4c0c-8215-22d6b4818182
+			defaultHierarchy: LocalDateTable_4ff5ac37-315b-413e-9e42-c7fc36e36e8a.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Too hot, In zone, Too cold or Unknown, at the best-estimate starlight
+	column HZStatus
+		dataType: string
+		lineageTag: ec84cca1-453d-4305-8494-28ce78ec124a
+		summarizeBy: none
+		sourceColumn: HZStatus
+
+	/// 0 = hot edge of the habitable zone, 1 = cold edge. Below 0 too hot, above 1 too cold. Earth = 0.09
+	column HZPosition
+		dataType: double
+		lineageTag: a655f931-2cd0-4fb1-86ba-76f30e8bcd19
+		summarizeBy: sum
+		sourceColumn: HZPosition
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Whether the planet's whole starlight uncertainty range is inside the habitable zone
+	column HZCertainty
+		dataType: string
+		lineageTag: 598d2f66-63b6-427f-a5aa-81be2d5353db
+		summarizeBy: none
+		sourceColumn: HZCertainty
+
+	/// What SizeClass was judged on: Radius, Mass only, or None
+	column SizeBasis
+		dataType: string
+		lineageTag: 642a031e-5fcb-4ce1-86c5-e7bd0e192333
+		summarizeBy: none
+		sourceColumn: SizeBasis
+
+	/// Too small, Rocky, Super-Earth / mini-Neptune, Neptune-like, Gas giant or Unknown
+	column SizeClass
+		dataType: string
+		lineageTag: 04c2e5bd-216e-4430-bc87-378bcc03e602
+		summarizeBy: none
+		sourceColumn: SizeClass
+
+	/// Whether the radius uncertainty range stays within rocky size (0.5-1.6 Earth radii)
+	column RockyCertainty
+		dataType: string
+		lineageTag: e34a29cf-0e70-4f5a-9002-ee20d1dc7334
+		summarizeBy: none
+		sourceColumn: RockyCertainty
+
+	/// Star has habitable-zone edges, planet is In zone and Rocky
+	column IsBaselineCandidate
+		dataType: boolean
+		lineageTag: d6ae5b1a-5352-49a5-a141-8a9d1fa4d01e
+		summarizeBy: none
+		sourceColumn: IsBaselineCandidate
+
+	/// High, Medium or Low for baseline candidates; blank otherwise
+	column CandidateConfidence
+		dataType: string
+		lineageTag: 195b5d04-6785-4f13-a388-436332ea1c7c
+		summarizeBy: none
+		sourceColumn: CandidateConfidence
+
+	/// 0-1 score blending size and starlight. Earth = 1. Blank when either is missing
+	column EarthSimilarity
+		dataType: double
+		lineageTag: c2c80464-09c4-4115-96fa-84ca6b1ed6c9
+		summarizeBy: sum
+		sourceColumn: EarthSimilarity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactPlanet = m
+		mode: import
+		source = ```
+				let
+				    Source = Csv.Document(File.Contents(CsvFolder & "FactPlanet.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {
+				        {"PlanetKey", Int64.Type},
+				        {"PlanetName", type text},
+				        {"StarKey", Int64.Type},
+				        {"DiscoveryKey", Int64.Type},
+				        {"DiscoveryYear", Int64.Type},
+				        {"PlanetLetter", type text},
+				        {"IsControversial", type logical},
+				        {"OrbitalPeriodDays", type number},
+				        {"OrbitalPeriodDaysUpper", type number},
+				        {"OrbitalPeriodDaysLower", type number},
+				        {"OrbitDistanceAU", type number},
+				        {"OrbitDistanceAUUpper", type number},
+				        {"OrbitDistanceAULower", type number},
+				        {"RadiusEarth", type number},
+				        {"RadiusEarthUpper", type number},
+				        {"RadiusEarthLower", type number},
+				        {"RadiusSource", type text},
+				        {"MassEarth", type number},
+				        {"MassEarthUpper", type number},
+				        {"MassEarthLower", type number},
+				        {"MassType", type text},
+				        {"MassSource", type text},
+				        {"Eccentricity", type number},
+				        {"EccentricityUpper", type number},
+				        {"EccentricityLower", type number},
+				        {"Insolation", type number},
+				        {"InsolationUpper", type number},
+				        {"InsolationLower", type number},
+				        {"InsolationSource", type text},
+				        {"EquilibriumTempK", type number},
+				        {"EquilibriumTempKUpper", type number},
+				        {"EquilibriumTempKLower", type number},
+				        {"SnapshotDate", type date},
+				        {"HZStatus", type text},
+				        {"HZPosition", type number},
+				        {"HZCertainty", type text},
+				        {"SizeBasis", type text},
+				        {"SizeClass", type text},
+				        {"RockyCertainty", type text},
+				        {"IsBaselineCandidate", type logical},
+				        {"CandidateConfidence", type text},
+				        {"EarthSimilarity", type number}
+				    }, "en-US"), 
+				    Cleaned = Table.ReplaceErrorValues(Typed, {{"HZPosition", null}})
+				in
+				    Cleaned
+				```
+
+	annotation PBI_ResultType = Table
+

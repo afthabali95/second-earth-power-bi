@@ -1,0 +1,136 @@
+{
+  "name": "Second Earth Dark",
+  "dataColors": [
+    "#6FA8FF",
+    "#FFB547",
+    "#8FE3CF",
+    "#E58FB1",
+    "#C3CDE0",
+    "#B79CFF",
+    "#F2E27A",
+    "#FF8A6B"
+  ],
+  "foreground": "#F4F6FB",
+  "foregroundNeutralSecondary": "#C3CDE0",
+  "foregroundNeutralTertiary": "#93A1BC",
+  "background": "#141F38",
+  "backgroundLight": "#1C2A49",
+  "backgroundNeutral": "#33425F",
+  "tableAccent": "#FFB547",
+  "textClasses": {
+    "label": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI",
+      "color": "#F4F6FB"
+    },
+    "title": {
+      "fontSize": 16,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F4F6FB"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F4F6FB"
+    },
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#F4F6FB"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#141F38"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#F4F6FB"
+              }
+            },
+            "fontSize": 16,
+            "fontFamily": "Segoe UI Semibold",
+            "titleWrap": true
+          }
+        ],
+        "subTitle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#C3CDE0"
+              }
+            },
+            "fontSize": 12,
+            "titleWrap": true
+          }
+        ],
+        "visualTooltip": [
+          {
+            "background": {
+              "solid": {
+                "color": "#1C2A49"
+              }
+            },
+            "titleFontColor": {
+              "solid": {
+                "color": "#C3CDE0"
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": "#F4F6FB"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B1326"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B1326"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}
