@@ -42,6 +42,8 @@ Ties go to the higher supplied score, then the lower `PlanetKey`. Slicers do not
 
 **Sensitivity:** with errors of 0%, 10% or -22%/+39% on estimated radii, GJ 3378 b ranks 2nd, 3rd or 6th and TRAPPIST-1 e ranks 6th, 5th or 3rd. TOI-700 d is 1st every time.
 
+The How Sure Are We? page scales the -22% / +39% assumption from 0% to 200%. TOI-700 d is 1st at all nine settings. Its rank does depend on the method: it is 2nd on best case and 13th if evidence quality is put ahead of similarity.
+
 ## Missing data
 
 Missing values are never filled in or treated as zero. Planets with no radius or starlight value cannot be scored, which is not evidence against them. Across the catalogue, 50 planets lack a radius, 31 a mass and 596 a starlight value. All 21 baseline candidates have all three.

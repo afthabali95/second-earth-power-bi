@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "censusgaps",
   "position": {
     "x": 1280,
@@ -11,6 +11,65 @@
   },
   "visual": {
     "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimDiscovery"
+                    }
+                  },
+                  "Property": "DiscoveryMethod"
+                }
+              },
+              "queryRef": "DimDiscovery.DiscoveryMethod",
+              "nativeQueryRef": "DiscoveryMethod",
+              "active": true,
+              "displayName": "Method"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Missing Starlight %"
+                }
+              },
+              "queryRef": "FactPlanet.Missing Starlight %",
+              "nativeQueryRef": "Missing Starlight %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactPlanet"
+                  }
+                },
+                "Property": "Missing Starlight %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
     "objects": {
       "categoryAxis": [
         {
@@ -316,66 +375,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimDiscovery"
-                    }
-                  },
-                  "Property": "DiscoveryMethod"
-                }
-              },
-              "queryRef": "DimDiscovery.DiscoveryMethod",
-              "nativeQueryRef": "DiscoveryMethod",
-              "displayName": "Method"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Missing Starlight %"
-                }
-              },
-              "queryRef": "FactPlanet.Missing Starlight %",
-              "nativeQueryRef": "Missing Starlight %"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "FactPlanet"
-                  }
-                },
-                "Property": "Missing Starlight %"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": false
-      }
-    }
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

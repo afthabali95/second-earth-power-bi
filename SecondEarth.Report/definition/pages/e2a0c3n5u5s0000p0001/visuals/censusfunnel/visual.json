@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "censusfunnel",
   "position": {
     "x": 40,
@@ -11,6 +11,89 @@
   },
   "visual": {
     "visualType": "funnel",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Planets"
+                }
+              },
+              "queryRef": "FactPlanet.Planets",
+              "nativeQueryRef": "Planets",
+              "displayName": "All known planets"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Planets With Known Zone Status"
+                }
+              },
+              "queryRef": "FactPlanet.Planets With Known Zone Status",
+              "nativeQueryRef": "Planets With Known Zone Status",
+              "displayName": "Zone status known"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Planets In Zone"
+                }
+              },
+              "queryRef": "FactPlanet.Planets In Zone",
+              "nativeQueryRef": "Planets In Zone",
+              "displayName": "In the habitable zone"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Rocky Planets In Zone"
+                }
+              },
+              "queryRef": "FactPlanet.Rocky Planets In Zone",
+              "nativeQueryRef": "Rocky Planets In Zone",
+              "displayName": "Also rocky in size"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Ranked Candidates"
+                }
+              },
+              "queryRef": "FactPlanet.Ranked Candidates",
+              "nativeQueryRef": "Ranked Candidates",
+              "displayName": "On the shortlist"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
       "categoryAxis": [
         {
@@ -23,17 +106,6 @@
               }
             },
             "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#F4F6FB'"
-                    }
-                  }
-                }
-              }
-            },
-            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -324,89 +396,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Planets"
-                }
-              },
-              "queryRef": "FactPlanet.Planets",
-              "nativeQueryRef": "Planets",
-              "displayName": "All known planets"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Planets With Known Zone Status"
-                }
-              },
-              "queryRef": "FactPlanet.Planets With Known Zone Status",
-              "nativeQueryRef": "Planets With Known Zone Status",
-              "displayName": "Zone status known"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Planets In Zone"
-                }
-              },
-              "queryRef": "FactPlanet.Planets In Zone",
-              "nativeQueryRef": "Planets In Zone",
-              "displayName": "In the habitable zone"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Rocky Planets In Zone"
-                }
-              },
-              "queryRef": "FactPlanet.Rocky Planets In Zone",
-              "nativeQueryRef": "Rocky Planets In Zone",
-              "displayName": "Also rocky in size"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Ranked Candidates"
-                }
-              },
-              "queryRef": "FactPlanet.Ranked Candidates",
-              "nativeQueryRef": "Ranked Candidates",
-              "displayName": "On the shortlist"
-            }
-          ]
-        }
-      }
-    }
+    "drillFilterOtherVisuals": true
   }
 }

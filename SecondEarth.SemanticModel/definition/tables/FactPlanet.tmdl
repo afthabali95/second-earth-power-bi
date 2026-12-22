@@ -79,14 +79,14 @@ table FactPlanet
 		displayFolder: 1 Census
 		lineageTag: 37d3fed5-2dc4-4b8e-9476-75ade49a8f71
 
-	/// ASSUMPTION: how far below an estimated radius the true value may be. From 360 supplied planets with measured size and mass (16th percentile)
-	measure 'Assumed Radius Error Low' = 0.22
+	/// ASSUMPTION: how far below an estimated radius the true value may be. From 360 supplied planets with measured size and mass (16th percentile). Scaled by the size-error slider
+	measure 'Assumed Radius Error Low' = 0.22 * [Size Error Multiplier]
 		formatString: 0%
 		displayFolder: 2 Similarity range
 		lineageTag: 233699ea-30a2-4c53-af7f-e3d7274c3a72
 
-	/// ASSUMPTION: how far above an estimated radius the true value may be. From 360 supplied planets with measured size and mass (84th percentile)
-	measure 'Assumed Radius Error High' = 0.39
+	/// ASSUMPTION: how far above an estimated radius the true value may be. From 360 supplied planets with measured size and mass (84th percentile). Scaled by the size-error slider
+	measure 'Assumed Radius Error High' = 0.39 * [Size Error Multiplier]
 		formatString: 0%
 		displayFolder: 2 Similarity range
 		lineageTag: e5a68918-b396-4639-bed7-e89386c70073
@@ -475,6 +475,209 @@ table FactPlanet
 		formatString: 0
 		displayFolder: 4 Evidence
 		lineageTag: 0eb24770-a0d0-4100-90c0-da18e9581a09
+
+	/// How much of the published size-error assumption to apply. 100% unless the slider is moved
+	measure 'Size Error Multiplier' = SELECTEDVALUE('Size Error Setting'[Setting], 1)
+		formatString: 0%
+		displayFolder: 2 Similarity range
+		lineageTag: 4ccc0833-6efc-4787-841f-f45c346b8c60
+
+	/// Shortlist position at the published size-error assumption. Ignores the slider
+	measure 'Published Rank' = CALCULATE([Candidate Rank], ALL('Size Error Setting'))
+		formatString: 0
+		displayFolder: 3 Shortlist
+		lineageTag: 01f3d59b-8956-445b-9286-bbee93841fd5
+
+	/// Comparison only: position if every measurement error went in the planet's favour. Ignores the slider
+	measure 'Best-Case Rank' = CALCULATE([Best-Case Rank At Setting], ALL('Size Error Setting'))
+		formatString: 0
+		displayFolder: 3 Shortlist
+		lineageTag: 9d47f63e-abf6-4d28-b8de-2a5740ba6ae4
+
+	/// Helper for Best-Case Rank
+	measure 'Best-Case Rank At Setting' =
+			VAR ThisKey = SELECTEDVALUE(FactPlanet[PlanetKey])
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetKey]), "@Score", ROUND([Best-Case Similarity], 6), "@Tie", [Similarity]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR ThisRow = FILTER(Pool, [PlanetKey] = ThisKey)
+			VAR ThisScore = MAXX(ThisRow, [@Score])
+			VAR ThisTie = MAXX(ThisRow, [@Tie])
+			RETURN
+				IF(
+					NOT ISBLANK(ThisKey) && NOT ISEMPTY(ThisRow) && NOT ISBLANK(ThisScore),
+					1 + COUNTROWS(
+						FILTER(
+							Pool,
+							[@Score] > ThisScore
+								|| ([@Score] = ThisScore && [@Tie] > ThisTie)
+								|| ([@Score] = ThisScore && [@Tie] = ThisTie && [PlanetKey] < ThisKey)
+						)
+					)
+				)
+		formatString: 0
+		isHidden
+		displayFolder: 3 Shortlist
+		lineageTag: 1589e465-539c-45bc-811f-25c92d0b8d70
+
+	/// 1: both certainty checks passed and size, mass and starlight directly measured with errors. 2: certainty checks passed only. 3: the error range crosses a limit
+	measure 'Evidence Tier' =
+			IF(
+				HASONEVALUE(FactPlanet[PlanetKey]),
+				SWITCH(
+					TRUE(),
+					SELECTEDVALUE(FactPlanet[HZCertainty]) <> "Entirely in zone" || SELECTEDVALUE(FactPlanet[RockyCertainty]) <> "Entirely rocky size", 3,
+					SELECTEDVALUE(FactPlanet[RadiusSource]) = "Measured" && SELECTEDVALUE(FactPlanet[MassSource]) = "Measured"
+						&& SELECTEDVALUE(FactPlanet[InsolationSource]) = "Measured" && SELECTEDVALUE(FactPlanet[MassType]) = "Mass"
+						&& NOT ISBLANK(SELECTEDVALUE(FactPlanet[RadiusEarthUpper])) && NOT ISBLANK(SELECTEDVALUE(FactPlanet[MassEarthUpper]))
+						&& NOT ISBLANK(SELECTEDVALUE(FactPlanet[InsolationUpper])), 1,
+					2
+				)
+			)
+		formatString: 0
+		displayFolder: 4 Evidence
+		lineageTag: 1908c326-f19a-45f8-bf3c-4aa6467a52d0
+
+	/// Comparison only: position if evidence tier came before similarity
+	measure 'Evidence-First Rank' =
+			VAR ThisKey = SELECTEDVALUE(FactPlanet[PlanetKey])
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetKey]), "@Score", ROUND([Similarity] - 10 * [Evidence Tier], 6), "@Tie", [Similarity]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR ThisRow = FILTER(Pool, [PlanetKey] = ThisKey)
+			VAR ThisScore = MAXX(ThisRow, [@Score])
+			VAR ThisTie = MAXX(ThisRow, [@Tie])
+			RETURN
+				IF(
+					NOT ISBLANK(ThisKey) && NOT ISEMPTY(ThisRow) && NOT ISBLANK(ThisScore),
+					1 + COUNTROWS(
+						FILTER(
+							Pool,
+							[@Score] > ThisScore
+								|| ([@Score] = ThisScore && [@Tie] > ThisTie)
+								|| ([@Score] = ThisScore && [@Tie] = ThisTie && [PlanetKey] < ThisKey)
+						)
+					)
+				)
+		formatString: 0
+		displayFolder: 3 Shortlist
+		lineageTag: 6a1f99fa-883d-4d2e-8553-d3783efa282c
+
+	/// Places gained or lost against the published rank at the current slider setting
+	measure 'Rank Moved' = [Published Rank] - [Candidate Rank]
+		formatString: +0;-0;0
+		displayFolder: 3 Shortlist
+		lineageTag: 3bc14057-dd03-43a6-922d-98e15c61e685
+
+	/// Highlights the top five at the slider setting
+	measure 'Slider Rank Colour' = IF(NOT ISBLANK([Candidate Rank]) && [Candidate Rank] <= 5, "#6B4A0C", "#141F38")
+		displayFolder: 4 Evidence
+		lineageTag: 3dea18b8-92b4-4261-bf57-b8c99a9d2960
+
+	/// Highlights the published top five
+	measure 'Published Rank Colour' = IF(NOT ISBLANK([Published Rank]) && [Published Rank] <= 5, "#6B4A0C", "#141F38")
+		displayFolder: 4 Evidence
+		lineageTag: 02229f39-717d-4629-bfbf-6f9a46162581
+
+	/// Highlights the top five on supplied score
+	measure 'Supplied Rank Colour' = IF(NOT ISBLANK([Rank On Supplied Score]) && [Rank On Supplied Score] <= 5, "#6B4A0C", "#141F38")
+		displayFolder: 4 Evidence
+		lineageTag: 50e78a7b-d689-43b3-8948-62a976ca331f
+
+	/// Highlights the top five when evidence comes first
+	measure 'Evidence Rank Colour' = IF(NOT ISBLANK([Evidence-First Rank]) && [Evidence-First Rank] <= 5, "#6B4A0C", "#141F38")
+		displayFolder: 4 Evidence
+		lineageTag: 2e0ff8cf-9a1b-4d0a-9577-f5a68c0667cd
+
+	/// Highlights the top five on best case
+	measure 'Best-Case Rank Colour' = IF(NOT ISBLANK([Best-Case Rank]) && [Best-Case Rank] <= 5, "#6B4A0C", "#141F38")
+		displayFolder: 4 Evidence
+		lineageTag: 1c9d79cb-0245-4f06-bb30-3ae36f2687b8
+
+	/// Says whether the first pick survives every slider setting. Ignores the slider
+	measure 'How Sure Headline' =
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetName]), "@Now", [Candidate Rank], "@Published", [Published Rank]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR Pick = MAXX(FILTER(Pool, [@Published] = 1), [PlanetName])
+			VAR Settings = ALL('Size Error Setting'[Setting])
+			VAR Held =
+				COUNTROWS(FILTER(Settings, CALCULATE([Candidate Rank], ALL(FactPlanet), FactPlanet[PlanetName] = Pick) = 1))
+			RETURN
+				IF(
+					Held = COUNTROWS(Settings),
+					Pick & " ranks first at every size error we tested. Lower places depend on the method.",
+					Pick & " ranks first at " & Held & " of " & COUNTROWS(Settings) & " size errors we tested."
+				)
+		displayFolder: 5 Headlines
+		lineageTag: b8ed1bb6-0b1d-4619-9f10-722991f5436d
+
+	/// Says what the current slider setting means and how the top five respond
+	measure 'Slider Note' =
+			VAR Pool =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(FactPlanet[PlanetName]), "@Now", [Candidate Rank], "@Published", [Published Rank]),
+					ALL(FactPlanet),
+					FactPlanet[IsBaselineCandidate] = TRUE(),
+					FactPlanet[IsControversial] = FALSE()
+				)
+			VAR Kept = COUNTROWS(FILTER(Pool, [@Now] <= 5 && [@Published] <= 5))
+			RETURN
+				"Now: true size up to " & FORMAT([Assumed Radius Error Low], "0%") & " smaller or " & FORMAT([Assumed Radius Error High], "0%")
+					& " larger. " & Kept & " of our published top 5 stay in the top 5. Shaded: each method's top 5."
+		displayFolder: 5 Headlines
+		lineageTag: d853ebe2-ab71-48de-9bef-459b8c8e60fe
+
+	/// Explains where the published size-error assumption comes from. Ignores slicers
+	measure 'Size Assumption Note' =
+			VAR Base =
+				CALCULATETABLE(
+					FactPlanet,
+					ALL(FactPlanet),
+					FactPlanet[RadiusSource] = "Measured",
+					FactPlanet[MassSource] = "Measured",
+					FactPlanet[MassType] = "Mass",
+					FactPlanet[MassEarth] >= 0.5 && FactPlanet[MassEarth] <= 8
+				)
+			VAR ByTransit = COUNTROWS(FILTER(Base, RELATED(DimDiscovery[DiscoveryMethod]) = "Transit"))
+			RETURN
+				"We compared measured sizes with the sizes estimated from mass, for " & COUNTROWS(Base)
+					& " small planets with both measured. About two thirds fell between 22% below and 39% above the estimate. "
+					& FORMAT(DIVIDE(ByTransit, COUNTROWS(Base)), "0%") & " of them were found by transit, so planets found other ways may differ."
+		displayFolder: 5 Headlines
+		lineageTag: df545fd9-9bad-42d7-a047-405d79ef9267
+
+	/// Says how many sizes and masses are estimates. Ignores slicers
+	measure 'Estimated Values Note' =
+			VAR EstSize = CALCULATE([Planets], ALL(FactPlanet), FactPlanet[RadiusSource] = "Estimated")
+			VAR EstMass = CALCULATE([Planets], ALL(FactPlanet), FactPlanet[MassSource] = "Estimated")
+			RETURN
+				"Of " & FORMAT(CALCULATE([Planets], ALL(FactPlanet)), "#,0") & " planets, " & FORMAT(EstSize, "#,0") & " have an estimated size and " & FORMAT(EstMass, "#,0")
+					& " an estimated mass. Estimates bunch together: most of the flat band near 13 Earth radii on The Census is estimated sizes, so do not read it as a discovery."
+		displayFolder: 5 Headlines
+		lineageTag: cf0bf5cb-7df2-4dd5-8775-9db5215b1ef1
+
+	/// States what the ranking cannot say
+	measure 'Limits Note' = "Similarity covers size and starlight only. It says nothing about air, water or life. Loosely measured planets rank lower, which does not mean they are less like Earth. We have no telescope details, so we do not claim any planet is easy to observe."
+		displayFolder: 5 Headlines
+		lineageTag: 788bab44-1b5c-41dc-baf3-98edb2727659
+
+	/// Screen-reader summary of the slider rank chart
+	measure 'Rank Chart Alt Text' = "Line chart of rank against assumed size error, for the published top 6 planets. " & [How Sure Headline] & " Planets with an estimated size move most."
+		displayFolder: 5 Headlines
+		lineageTag: 0f26a6f6-7f33-4e8c-b0de-c9caee74dd95
 
 	/// Unique planet key
 	column PlanetKey

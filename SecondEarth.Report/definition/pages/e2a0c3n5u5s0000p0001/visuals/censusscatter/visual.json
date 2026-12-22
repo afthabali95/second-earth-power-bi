@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "censusscatter",
   "position": {
     "x": 790,
@@ -11,6 +11,98 @@
   },
   "visual": {
     "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "PlanetName"
+                }
+              },
+              "queryRef": "FactPlanet.PlanetName",
+              "nativeQueryRef": "PlanetName",
+              "active": true,
+              "displayName": "Planet"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Candidate Dot Size"
+                }
+              },
+              "queryRef": "FactPlanet.Candidate Dot Size",
+              "nativeQueryRef": "Candidate Dot Size",
+              "displayName": "Dot size"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactPlanet"
+                        }
+                      },
+                      "Property": "Insolation"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(FactPlanet.Insolation)",
+              "nativeQueryRef": "Starlight (Earth = 1)",
+              "active": true,
+              "displayName": "Starlight (Earth = 1)"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "FactPlanet"
+                        }
+                      },
+                      "Property": "RadiusEarth"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(FactPlanet.RadiusEarth)",
+              "nativeQueryRef": "Size (Earth = 1)",
+              "displayName": "Size (Earth = 1)"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
       "categoryAxis": [
         {
@@ -212,15 +304,7 @@
       ],
       "fillPoint": [
         {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ],
       "dataPoint": [
@@ -534,97 +618,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "PlanetName"
-                }
-              },
-              "queryRef": "FactPlanet.PlanetName",
-              "nativeQueryRef": "PlanetName",
-              "displayName": "Planet"
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactPlanet"
-                        }
-                      },
-                      "Property": "Insolation"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(FactPlanet.Insolation)",
-              "nativeQueryRef": "Starlight (Earth = 1)",
-              "displayName": "Starlight (Earth = 1)"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "FactPlanet"
-                        }
-                      },
-                      "Property": "RadiusEarth"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(FactPlanet.RadiusEarth)",
-              "nativeQueryRef": "Size (Earth = 1)",
-              "displayName": "Size (Earth = 1)"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Candidate Dot Size"
-                }
-              },
-              "queryRef": "FactPlanet.Candidate Dot Size",
-              "nativeQueryRef": "Candidate Dot Size",
-              "displayName": "Dot size"
-            }
-          ]
-        }
-      }
-    }
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

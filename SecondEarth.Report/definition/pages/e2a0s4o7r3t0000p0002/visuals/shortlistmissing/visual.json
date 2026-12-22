@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "shortlistmissing",
   "position": {
     "x": 660,
@@ -11,6 +11,29 @@
   },
   "visual": {
     "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Missing Data Note"
+                }
+              },
+              "queryRef": "FactPlanet.Missing Data Note",
+              "nativeQueryRef": "Missing Data Note",
+              "displayName": "What is missing, and what we did"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
       "grid": [
         {
@@ -92,7 +115,7 @@
             "autoSizeColumnWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
@@ -267,29 +290,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Missing Data Note"
-                }
-              },
-              "queryRef": "FactPlanet.Missing Data Note",
-              "nativeQueryRef": "Missing Data Note",
-              "displayName": "What is missing, and what we did"
-            }
-          ]
-        }
-      }
-    }
+    "drillFilterOtherVisuals": true
   }
 }

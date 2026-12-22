@@ -1,0 +1,24 @@
+/// Slider values: how much of the published size-error assumption to apply. 100% is the published setting
+table 'Size Error Setting'
+	lineageTag: 490cb8ec-2a4c-4ba6-9ca6-260eb5ce2550
+
+	/// 0% = trust estimated sizes exactly, 100% = published assumption, 200% = twice as large
+	column Setting
+		formatString: 0%
+		lineageTag: 0315bf09-5d1c-442d-8c26-ac77ea9a5899
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Size Error Setting' = calculated
+		mode: import
+		source = GENERATESERIES(0, 2, 0.25)
+
+	annotation PBI_Id = 91f502b2e59a490c89dda2ab9b8f26eb
+

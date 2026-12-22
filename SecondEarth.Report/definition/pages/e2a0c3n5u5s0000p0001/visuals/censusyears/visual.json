@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "censusyears",
   "position": {
     "x": 40,
@@ -11,6 +11,79 @@
   },
   "visual": {
     "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimYear"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "DimYear.Year",
+              "nativeQueryRef": "Year",
+              "active": true,
+              "displayName": "Year"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Found by Transit"
+                }
+              },
+              "queryRef": "FactPlanet.Found by Transit",
+              "nativeQueryRef": "Found by Transit",
+              "displayName": "Transit (star dims)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Found by Radial Velocity"
+                }
+              },
+              "queryRef": "FactPlanet.Found by Radial Velocity",
+              "nativeQueryRef": "Found by Radial Velocity",
+              "displayName": "Radial velocity (star wobbles)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Found by Other Methods"
+                }
+              },
+              "queryRef": "FactPlanet.Found by Other Methods",
+              "nativeQueryRef": "Found by Other Methods",
+              "displayName": "Other methods"
+            }
+          ]
+        }
+      }
+    },
     "objects": {
       "categoryAxis": [
         {
@@ -350,78 +423,6 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimYear"
-                    }
-                  },
-                  "Property": "Year"
-                }
-              },
-              "queryRef": "DimYear.Year",
-              "nativeQueryRef": "Year",
-              "displayName": "Year"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Found by Transit"
-                }
-              },
-              "queryRef": "FactPlanet.Found by Transit",
-              "nativeQueryRef": "Found by Transit",
-              "displayName": "Transit (star dims)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Found by Radial Velocity"
-                }
-              },
-              "queryRef": "FactPlanet.Found by Radial Velocity",
-              "nativeQueryRef": "Found by Radial Velocity",
-              "displayName": "Radial velocity (star wobbles)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Found by Other Methods"
-                }
-              },
-              "queryRef": "FactPlanet.Found by Other Methods",
-              "nativeQueryRef": "Found by Other Methods",
-              "displayName": "Other methods"
-            }
-          ]
-        }
-      }
-    }
+    "drillFilterOtherVisuals": true
   }
 }
