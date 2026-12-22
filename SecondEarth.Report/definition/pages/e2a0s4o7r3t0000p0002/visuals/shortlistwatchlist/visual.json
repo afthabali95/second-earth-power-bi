@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "shortlistwatchlist",
   "position": {
     "x": 1300,
@@ -11,6 +11,91 @@
   },
   "visual": {
     "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "PlanetName"
+                }
+              },
+              "queryRef": "FactPlanet.PlanetName",
+              "nativeQueryRef": "PlanetName",
+              "displayName": "Planet"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Worst-Case Similarity"
+                }
+              },
+              "queryRef": "FactPlanet.Worst-Case Similarity",
+              "nativeQueryRef": "Worst-Case Similarity",
+              "displayName": "Worst case"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Similarity"
+                }
+              },
+              "queryRef": "FactPlanet.Similarity",
+              "nativeQueryRef": "Similarity",
+              "displayName": "Supplied"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Best-Case Similarity"
+                }
+              },
+              "queryRef": "FactPlanet.Best-Case Similarity",
+              "nativeQueryRef": "Best-Case Similarity",
+              "displayName": "Best case"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactPlanet"
+                  }
+                },
+                "Property": "Worst-Case Similarity"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
     "objects": {
       "grid": [
         {
@@ -308,93 +393,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "PlanetName"
-                }
-              },
-              "queryRef": "FactPlanet.PlanetName",
-              "nativeQueryRef": "PlanetName",
-              "displayName": "Planet"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Worst-Case Similarity"
-                }
-              },
-              "queryRef": "FactPlanet.Worst-Case Similarity",
-              "nativeQueryRef": "Worst-Case Similarity",
-              "displayName": "Worst case"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Similarity"
-                }
-              },
-              "queryRef": "FactPlanet.Similarity",
-              "nativeQueryRef": "Similarity",
-              "displayName": "Supplied"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Best-Case Similarity"
-                }
-              },
-              "queryRef": "FactPlanet.Best-Case Similarity",
-              "nativeQueryRef": "Best-Case Similarity",
-              "displayName": "Best case"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "FactPlanet"
-                  }
-                },
-                "Property": "Worst-Case Similarity"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": false
-      }
-    }
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [

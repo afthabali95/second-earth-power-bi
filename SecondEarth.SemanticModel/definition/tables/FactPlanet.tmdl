@@ -2,7 +2,7 @@ table FactPlanet
 	lineageTag: 029ebfa6-d9cc-4dbe-ad55-55d4b2c87bd4
 
 	/// Number of confirmed planets in the current selection
-	measure 'Planets' = COALESCE(COUNTROWS(FactPlanet), 0)
+	measure Planets = COALESCE(COUNTROWS(FactPlanet), 0)
 		formatString: #,0
 		displayFolder: 1 Census
 		lineageTag: de7d2a61-026c-4eee-b560-efc5d01b145d
@@ -142,7 +142,7 @@ table FactPlanet
 		lineageTag: 6d677b0f-abb8-4070-bb71-e00074f5e1bf
 
 	/// Supplied Earth Similarity for one planet (Earth = 1). Not a measure of habitability
-	measure 'Similarity' = SELECTEDVALUE(FactPlanet[EarthSimilarity])
+	measure Similarity = SELECTEDVALUE(FactPlanet[EarthSimilarity])
 		formatString: 0.000
 		displayFolder: 2 Similarity range
 		lineageTag: e2b5eea2-92a0-4b9b-a3dc-fcaefe0cff39
@@ -363,6 +363,118 @@ table FactPlanet
 					& ". Last is " & MAXX(LastRow, [PlanetName]) & ", at least " & FORMAT(MAXX(LastRow, [@Worst]), "0.00") & "."
 		displayFolder: 5 Headlines
 		lineageTag: 7cf6be20-9b59-40f8-b9ff-1841db658d44
+
+	/// Planets found by watching a star dim as a planet passes in front
+	measure 'Found by Transit' = CALCULATE([Planets], KEEPFILTERS(DimDiscovery[DiscoveryMethod] = "Transit"))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 5ce5a946-cfa7-4243-a49e-47b21a4f7f0f
+
+	/// Planets found by the wobble they cause in their star
+	measure 'Found by Radial Velocity' = CALCULATE([Planets], KEEPFILTERS(DimDiscovery[DiscoveryMethod] = "Radial Velocity"))
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 27244c99-5b3c-469b-8589-dc969b91ceba
+
+	/// Planets found any other way
+	measure 'Found by Other Methods' = [Planets] - [Found by Transit] - [Found by Radial Velocity]
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 0a99e552-b6d8-42da-915f-a9493df5c9c7
+
+	/// Planets with a size and a starlight value above zero, so they fit on log axes
+	measure 'Plottable Planets' = COALESCE(COUNTROWS(FILTER(FactPlanet, FactPlanet[RadiusEarth] > 0 && FactPlanet[Insolation] > 0)), 0)
+		formatString: #,0
+		displayFolder: 1 Census
+		lineageTag: 88ceaba0-1fd5-49da-9d4a-7b70bd37218e
+
+	/// One-line context under the Census headline. Ignores slicers
+	measure 'Census Subheadline' =
+			FORMAT(DIVIDE(CALCULATE([Found by Transit], ALL(FactPlanet)), CALCULATE([Planets], ALL(FactPlanet))), "0%")
+				& " were found by transit: watching a star dim as a planet passes in front. This is what we can detect, not everything out there."
+		displayFolder: 5 Headlines
+		lineageTag: 7a7fb054-b466-4566-952a-6c74a167c921
+
+	/// Names the year with the most discoveries. Ignores slicers
+	measure 'Year Chart Title' =
+			VAR Years =
+				CALCULATETABLE(ADDCOLUMNS(VALUES(FactPlanet[DiscoveryYear]), "@N", [Planets]), ALL(FactPlanet))
+			VAR Peak = TOPN(1, Years, [@N], DESC, [DiscoveryYear], DESC)
+			RETURN
+				MAXX(Peak, [DiscoveryYear]) & " was the biggest year, with " & FORMAT(MAXX(Peak, [@N]), "#,0") & " new planets"
+		displayFolder: 5 Headlines
+		lineageTag: d613b791-3046-4b36-a752-56ce52e71715
+
+	/// Explains the partial final year. Ignores slicers
+	measure 'Year Chart Note' =
+			VAR Snapshot = CALCULATE(MAX(FactPlanet[SnapshotDate]), ALL(FactPlanet))
+			RETURN
+				"Planets by discovery year. " & YEAR(Snapshot) & " is a part year: the data stops on " & FORMAT(Snapshot, "d mmmm yyyy") & "."
+		displayFolder: 5 Headlines
+		lineageTag: d3de7564-8a0e-4a0c-b61c-c61f135df07d
+
+	/// Screen-reader summary of the discovery-year chart
+	measure 'Year Chart Alt Text' = "Column chart of planets by discovery year, split by method. " & [Year Chart Title] & ". " & [Census Subheadline]
+		displayFolder: 5 Headlines
+		lineageTag: 158db24b-de2a-4cfd-af75-27e689d9be02
+
+	/// States how few planets are rocky and temperate. Ignores slicers
+	measure 'Scatter Title' = "Only " & FORMAT(CALCULATE([Rocky Planets In Zone], ALL(FactPlanet)), "#,0") & " planets are both rocky in size and in the habitable zone"
+		displayFolder: 5 Headlines
+		lineageTag: 71d6c6e8-a027-45a5-b83e-ff004e4ccc00
+
+	/// Says how many planets can and cannot be plotted. Ignores slicers
+	measure 'Scatter Note' =
+			"Amber: those planets. Dashed lines cross at Earth. " & FORMAT(CALCULATE([Plottable Planets], ALL(FactPlanet)), "#,0") & " planets shown. The other "
+				& FORMAT(CALCULATE([Planets], ALL(FactPlanet)) - CALCULATE([Plottable Planets], ALL(FactPlanet)), "#,0") & " have no size or starlight value, or starlight too faint to plot."
+		displayFolder: 5 Headlines
+		lineageTag: dbc0fdab-a482-42cb-8bca-eb623445e055
+
+	/// Screen-reader summary of the size and starlight chart
+	measure 'Scatter Alt Text' = "Scatter chart of planet size against starlight, both compared with Earth. " & [Scatter Title] & ". " & [Scatter Note]
+		displayFolder: 5 Headlines
+		lineageTag: 164a5766-180f-4cce-8e5e-cb89603b0b4b
+
+	/// Names the most common planet type. Ignores slicers
+	measure 'Planet Type Title' =
+			VAR Types =
+				CALCULATETABLE(ADDCOLUMNS(VALUES(FactPlanet[SizeClass]), "@N", [Planets]), ALL(FactPlanet))
+			VAR Common = TOPN(1, Types, [@N], DESC, [SizeClass], ASC)
+			RETURN
+				"Most common type: " & MAXX(Common, [SizeClass]) & " (" & FORMAT(DIVIDE(MAXX(Common, [@N]), CALCULATE([Planets], ALL(FactPlanet))), "0%") & ")"
+		displayFolder: 5 Headlines
+		lineageTag: aff7505e-6aee-4816-b7a9-f0398da41b19
+
+	/// Names the method with the largest starlight gap, among methods with 50 or more planets. Ignores slicers
+	measure 'Data Gap Title' =
+			VAR Methods =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(DimDiscovery[DiscoveryMethod]), "@N", [Planets], "@Gap", [Missing Starlight %]),
+					ALL(FactPlanet)
+				)
+			VAR Worst = TOPN(1, FILTER(Methods, [@N] >= 50), [@Gap], DESC)
+			RETURN
+				FORMAT(MAXX(Worst, [@Gap]), "0%") & " of " & LOWER(MAXX(Worst, [DiscoveryMethod])) & " planets have no starlight value"
+		displayFolder: 5 Headlines
+		lineageTag: 4d76cb41-5bde-4eed-a1cf-5a70cfea3779
+
+	/// Screen-reader summary of the funnel
+	measure 'Funnel Alt Text' =
+			"Funnel from all planets to the shortlist: " & FORMAT(CALCULATE([Planets], ALL(FactPlanet)), "#,0") & " confirmed, " & FORMAT(CALCULATE([Planets With Known Zone Status], ALL(FactPlanet)), "#,0") & " with a known zone status, "
+				& FORMAT(CALCULATE([Planets In Zone], ALL(FactPlanet)), "#,0") & " in the habitable zone, " & FORMAT(CALCULATE([Rocky Planets In Zone], ALL(FactPlanet)), "#,0") & " also rocky in size, " & FORMAT(CALCULATE([Ranked Candidates], ALL(FactPlanet)), "#,0") & " ranked."
+		displayFolder: 5 Headlines
+		lineageTag: 52235370-0162-4ed0-8334-ddf51b68c704
+
+	/// Amber for baseline candidates, blue for every other planet
+	measure 'Candidate Dot Colour' = IF(SELECTEDVALUE(FactPlanet[IsBaselineCandidate]), "#FFB547", "#6FA8FF")
+		displayFolder: 4 Evidence
+		lineageTag: 551f84a1-bd43-450b-8432-04f095277370
+
+	/// Draws baseline candidates larger so they can be seen
+	measure 'Candidate Dot Size' = IF(SELECTEDVALUE(FactPlanet[IsBaselineCandidate]), 6, 1)
+		formatString: 0
+		displayFolder: 4 Evidence
+		lineageTag: 0eb24770-a0d0-4100-90c0-da18e9581a09
 
 	/// Unique planet key
 	column PlanetKey

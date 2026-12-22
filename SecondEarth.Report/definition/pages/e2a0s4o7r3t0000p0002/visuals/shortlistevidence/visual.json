@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "shortlistevidence",
   "position": {
     "x": 790,
@@ -11,6 +11,136 @@
   },
   "visual": {
     "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Candidate Rank"
+                }
+              },
+              "queryRef": "FactPlanet.Candidate Rank",
+              "nativeQueryRef": "Candidate Rank",
+              "displayName": "Rank"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "PlanetName"
+                }
+              },
+              "queryRef": "FactPlanet.PlanetName",
+              "nativeQueryRef": "PlanetName",
+              "displayName": "Planet"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Worst-Case Similarity"
+                }
+              },
+              "queryRef": "FactPlanet.Worst-Case Similarity",
+              "nativeQueryRef": "Worst-Case Similarity",
+              "displayName": "Worst case"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Size Evidence"
+                }
+              },
+              "queryRef": "FactPlanet.Size Evidence",
+              "nativeQueryRef": "Size Evidence",
+              "displayName": "Size"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Mass Evidence"
+                }
+              },
+              "queryRef": "FactPlanet.Mass Evidence",
+              "nativeQueryRef": "Mass Evidence",
+              "displayName": "Mass"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactPlanet"
+                    }
+                  },
+                  "Property": "Starlight Evidence"
+                }
+              },
+              "queryRef": "FactPlanet.Starlight Evidence",
+              "nativeQueryRef": "Starlight Evidence",
+              "displayName": "Starlight"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimStar"
+                    }
+                  },
+                  "Property": "HZModelRange"
+                }
+              },
+              "queryRef": "DimStar.HZModelRange",
+              "nativeQueryRef": "HZModelRange",
+              "displayName": "Zone limits"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "FactPlanet"
+                  }
+                },
+                "Property": "Candidate Rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
     "objects": {
       "grid": [
         {
@@ -395,138 +525,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true,
-    "query": {
-      "queryState": {
-        "Values": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Candidate Rank"
-                }
-              },
-              "queryRef": "FactPlanet.Candidate Rank",
-              "nativeQueryRef": "Candidate Rank",
-              "displayName": "Rank"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "PlanetName"
-                }
-              },
-              "queryRef": "FactPlanet.PlanetName",
-              "nativeQueryRef": "PlanetName",
-              "displayName": "Planet"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Worst-Case Similarity"
-                }
-              },
-              "queryRef": "FactPlanet.Worst-Case Similarity",
-              "nativeQueryRef": "Worst-Case Similarity",
-              "displayName": "Worst case"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Size Evidence"
-                }
-              },
-              "queryRef": "FactPlanet.Size Evidence",
-              "nativeQueryRef": "Size Evidence",
-              "displayName": "Size"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Mass Evidence"
-                }
-              },
-              "queryRef": "FactPlanet.Mass Evidence",
-              "nativeQueryRef": "Mass Evidence",
-              "displayName": "Mass"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactPlanet"
-                    }
-                  },
-                  "Property": "Starlight Evidence"
-                }
-              },
-              "queryRef": "FactPlanet.Starlight Evidence",
-              "nativeQueryRef": "Starlight Evidence",
-              "displayName": "Starlight"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "DimStar"
-                    }
-                  },
-                  "Property": "HZModelRange"
-                }
-              },
-              "queryRef": "DimStar.HZModelRange",
-              "nativeQueryRef": "HZModelRange",
-              "displayName": "Zone limits"
-            }
-          ]
-        }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "FactPlanet"
-                  }
-                },
-                "Property": "Candidate Rank"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": false
-      }
-    }
+    "drillFilterOtherVisuals": true
   },
   "filterConfig": {
     "filters": [
